@@ -1,3 +1,7 @@
 node_modules/
 *.log
 .DS_Store
+.env*
+NEXT_COMMIT.txt
+NEXT_CHANGELOG.md
+NEXT_CHANGES.md
