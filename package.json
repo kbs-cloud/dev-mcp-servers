@@ -2,6 +2,7 @@
   "name": "dev-mcp-servers",
   "version": "1.0.0",
   "description": "Development MCP Servers for ElevenLabs and Meshy.ai with Request Preview capabilities",
+  "license": "MIT",
   "type": "module",
   "workspaces": [
     "elevenlabs",
