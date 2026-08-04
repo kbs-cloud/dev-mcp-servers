@@ -1,0 +1,15 @@
+{
+  "name": "meshy-mcp-server",
+  "version": "1.5.0",
+  "description": "Meshy.ai MCP server with Request Preview support",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "axios": "^1.7.9"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dev-mcp-servers",
+  "version": "1.0.0",
+  "description": "Development MCP Servers for ElevenLabs and Meshy.ai with Request Preview capabilities",
+  "type": "module",
+  "workspaces": [
+    "elevenlabs",
+    "meshy"
+  ],
+  "scripts": {
+    "test": "node --test elevenlabs/test/server.test.js meshy/test/server.test.js",
+    "test:elevenlabs": "node --test elevenlabs/test/server.test.js",
+    "test:meshy": "node --test meshy/test/server.test.js"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "axios": "^1.7.9"
+  }
+}
