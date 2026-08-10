@@ -2,7 +2,7 @@
 
 This repository provides high-quality Model Context Protocol (MCP) servers for third-party AI services:
 - **ElevenLabs MCP Server** (`elevenlabs`): Text-to-speech, sound effect generation, listing available voices, and user character usage limits.
-- **Meshy.ai MCP Server** (`meshy`): Text-to-3D preview & refine, Text-to-Image concept art, Image-to-3D, Rigging, Animation, and Model downloading.
+- **Meshy.ai MCP Server** (`meshy`): Text-to-3D preview & refine, Text-to-Image concept art, Image-to-3D, Rigging, Animation, Animation Library browsing (`list_animation_library`), and Model downloading.
 
 ## Features
 

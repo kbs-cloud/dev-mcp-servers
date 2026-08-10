@@ -4,9 +4,9 @@ import { createServer, toolsDefinition, shouldPreview } from "../server.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
 describe("Meshy MCP Server", () => {
-  test("List Tools returns 8 tools with preview property", async () => {
+  test("List Tools returns 9 tools with preview property", async () => {
     const tools = toolsDefinition;
-    assert.equal(tools.length, 8);
+    assert.equal(tools.length, 9);
 
     const names = tools.map((t) => t.name);
     assert.deepEqual(names, [
@@ -18,6 +18,7 @@ describe("Meshy MCP Server", () => {
       "download_model",
       "rig_character",
       "create_animation",
+      "list_animation_library",
     ]);
 
     for (const tool of tools) {
@@ -145,5 +146,62 @@ describe("Meshy MCP Server", () => {
     assert.equal(parsed.preview, true);
     assert.equal(parsed.url, "https://api.meshy.ai/openapi/v1/rigging");
     assert.equal(parsed.payload.input_task_id, "task_789");
+  });
+
+  test("list_animation_library preview mode returns docs endpoint preview", async () => {
+    const server = createServer("test-meshy-key");
+    const response = await server._requestHandlers.get(CallToolRequestSchema.shape.method.value)({
+      method: "tools/call",
+      params: {
+        name: "list_animation_library",
+        arguments: { preview: true },
+      },
+    });
+
+    assert.ok(response.content && response.content[0]);
+    const parsed = JSON.parse(response.content[0].text);
+    assert.equal(parsed.preview, true);
+    assert.equal(parsed.url, "https://docs.meshy.ai/en/api/animation-library");
+  });
+
+  test("list_animation_library filters by action_id, search, and category", async () => {
+    const server = createServer("test-meshy-key");
+
+    // Search action_id 0 (Idle)
+    const resId = await server._requestHandlers.get(CallToolRequestSchema.shape.method.value)({
+      method: "tools/call",
+      params: {
+        name: "list_animation_library",
+        arguments: { action_id: 0 },
+      },
+    });
+    const parsedId = JSON.parse(resId.content[0].text);
+    assert.equal(parsedId.matched_count, 1);
+    assert.equal(parsedId.animations[0].name, "Idle");
+    assert.equal(parsedId.animations[0].action_id, 0);
+
+    // Search keyword "walk"
+    const resWalk = await server._requestHandlers.get(CallToolRequestSchema.shape.method.value)({
+      method: "tools/call",
+      params: {
+        name: "list_animation_library",
+        arguments: { search: "walk" },
+      },
+    });
+    const parsedWalk = JSON.parse(resWalk.content[0].text);
+    assert.ok(parsedWalk.matched_count > 0);
+    assert.ok(parsedWalk.animations.some((a) => a.name.toLowerCase().includes("walk")));
+
+    // Filter by category "Dancing"
+    const resDance = await server._requestHandlers.get(CallToolRequestSchema.shape.method.value)({
+      method: "tools/call",
+      params: {
+        name: "list_animation_library",
+        arguments: { category: "Dancing" },
+      },
+    });
+    const parsedDance = JSON.parse(resDance.content[0].text);
+    assert.ok(parsedDance.matched_count > 0);
+    assert.ok(parsedDance.animations.every((a) => a.category.toLowerCase().includes("dancing")));
   });
 });

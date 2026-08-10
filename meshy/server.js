@@ -363,6 +363,34 @@ export const toolsDefinition = [
       required: ["rig_task_id", "action_id"],
     },
   },
+  {
+    name: "list_animation_library",
+    description:
+      "List, search, or inspect available animations and action IDs from the Meshy Animation Library (https://docs.meshy.ai/en/api/animation-library) to use with create_animation.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        search: {
+          type: "string",
+          description: "Filter animations by keyword in name or subcategory (e.g. 'walk', 'idle', 'sword', 'kick', 'dance').",
+        },
+        category: {
+          type: "string",
+          description: "Filter animations by category (e.g. 'WalkAndRun', 'DailyActions', 'Fighting', 'Dancing', 'BodyMovements', 'Sports', 'Expressions').",
+        },
+        action_id: {
+          type: "number",
+          description: "Lookup a specific animation by action_id (e.g. 0 for Idle, 1 for Walking_Woman).",
+        },
+        preview: {
+          type: "boolean",
+          description: "If true, returns request preview payload without calling Meshy API.",
+          default: false,
+        },
+      },
+      required: [],
+    },
+  },
 ];
 
 export function createServer(apiKey = MESHY_API_KEY) {
@@ -606,6 +634,63 @@ export function createServer(apiKey = MESHY_API_KEY) {
         const response = await meshyApi.post(`${API_URL_V1}/animations`, payload);
         return {
           content: [{ type: "text", text: JSON.stringify(response.data, null, 2) }],
+        };
+      }
+
+      if (name === "list_animation_library") {
+        const url = "https://docs.meshy.ai/en/api/animation-library";
+
+        if (isPreview) {
+          return formatPreview({
+            tool: name,
+            method: "GET",
+            url,
+            expectedOutput: "JSON array of available animation objects with action_id, name, category, and subcategory",
+            apiKey,
+          });
+        }
+
+        let library = [];
+        try {
+          const libraryPath = new URL("./animation_library.json", import.meta.url);
+          library = JSON.parse(fs.readFileSync(libraryPath, "utf-8"));
+        } catch (e) {
+          library = [];
+        }
+
+        let filtered = library;
+
+        if (typeof args.action_id === "number") {
+          filtered = filtered.filter((item) => item.action_id === args.action_id);
+        }
+
+        if (args.category) {
+          const catLower = args.category.toLowerCase();
+          filtered = filtered.filter((item) => item.category.toLowerCase().includes(catLower));
+        }
+
+        if (args.search) {
+          const searchLower = args.search.toLowerCase();
+          filtered = filtered.filter(
+            (item) =>
+              item.name.toLowerCase().includes(searchLower) ||
+              item.subcategory.toLowerCase().includes(searchLower) ||
+              item.category.toLowerCase().includes(searchLower)
+          );
+        }
+
+        const categories = [...new Set(library.map((item) => item.category))];
+
+        const responseObj = {
+          reference_url: url,
+          total_animations: library.length,
+          available_categories: categories,
+          matched_count: filtered.length,
+          animations: filtered,
+        };
+
+        return {
+          content: [{ type: "text", text: JSON.stringify(responseObj, null, 2) }],
         };
       }
 
