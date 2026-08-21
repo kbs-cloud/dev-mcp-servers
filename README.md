@@ -3,6 +3,7 @@
 This repository provides high-quality Model Context Protocol (MCP) servers for third-party AI services:
 - **ElevenLabs MCP Server** (`elevenlabs`): Text-to-speech, sound effect generation, listing available voices, and user character usage limits.
 - **Meshy.ai MCP Server** (`meshy`): Text-to-3D preview & refine, Text-to-Image concept art, Image-to-3D, Rigging, Animation, Animation Library browsing (`list_animation_library`), and Model downloading.
+- **Gemini MCP Server** (`gemini`): Image generation and editing (`generate_image`, via Gemini's image model), text generation (`generate_text`), and model listing (`list_models`).
 
 ## Features
 
@@ -36,6 +37,7 @@ Or test individual MCP servers:
 ```bash
 npm run test:elevenlabs
 npm run test:meshy
+npm run test:gemini
 ```
 
 ## Antigravity Integration
@@ -58,7 +60,18 @@ In `~/.gemini/config/mcp_config.json`:
       "env": {
         "MESHY_API_KEY": "your_api_key_here"
       }
+    },
+    "gemini": {
+      "command": "node",
+      "args": ["/home/gemini/repos/dev-mcp-servers/gemini/server.js"],
+      "env": {
+        "GEMINI_API_KEY": "your_api_key_here"
+      }
     }
   }
 }
 ```
+
+### Prompting the AI to use `generate_image`
+
+Antigravity/Gemini clients pass each tool's `name`, `description`, and `inputSchema` to the model when deciding which tool to call — there's no separate "hint" channel. The `generate_image` tool's description explicitly says it is "the primary image-generation tool of this server" and should be preferred for AI image generation/editing requests, which is normally enough for the model to pick it up automatically when a user asks for an image. If you want to force it, you can also just say "use the generate_image tool" in your prompt.

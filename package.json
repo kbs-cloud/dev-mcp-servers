@@ -6,12 +6,14 @@
   "type": "module",
   "workspaces": [
     "elevenlabs",
-    "meshy"
+    "meshy",
+    "gemini"
   ],
   "scripts": {
-    "test": "node --test elevenlabs/test/server.test.js meshy/test/server.test.js",
+    "test": "node --test elevenlabs/test/server.test.js meshy/test/server.test.js gemini/test/server.test.js",
     "test:elevenlabs": "node --test elevenlabs/test/server.test.js",
-    "test:meshy": "node --test meshy/test/server.test.js"
+    "test:meshy": "node --test meshy/test/server.test.js",
+    "test:gemini": "node --test gemini/test/server.test.js"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.6.0",

@@ -1,0 +1,15 @@
+{
+  "name": "gemini-mcp-server",
+  "version": "1.0.0",
+  "description": "Gemini (Google AI) MCP server with Request Preview support",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "axios": "^1.7.9"
+  }
+}
