@@ -1,0 +1,14 @@
+{
+  "name": "codex-mcp-server",
+  "version": "1.0.0",
+  "description": "Codex Delegation MCP Server for isolated task execution in git worktrees with Request Preview support",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0"
+  }
+}

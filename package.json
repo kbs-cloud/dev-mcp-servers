@@ -1,19 +1,21 @@
 {
   "name": "dev-mcp-servers",
-  "version": "1.0.0",
-  "description": "Development MCP Servers for ElevenLabs and Meshy.ai with Request Preview capabilities",
+  "version": "1.1.0",
+  "description": "Development MCP Servers for ElevenLabs, Meshy.ai, Gemini, and Codex/Thera with Request Preview capabilities",
   "license": "MIT",
   "type": "module",
   "workspaces": [
     "elevenlabs",
     "meshy",
-    "gemini"
+    "gemini",
+    "codex"
   ],
   "scripts": {
-    "test": "node --test elevenlabs/test/server.test.js meshy/test/server.test.js gemini/test/server.test.js",
+    "test": "node --test elevenlabs/test/server.test.js meshy/test/server.test.js gemini/test/server.test.js codex/test/server.test.js",
     "test:elevenlabs": "node --test elevenlabs/test/server.test.js",
     "test:meshy": "node --test meshy/test/server.test.js",
-    "test:gemini": "node --test gemini/test/server.test.js"
+    "test:gemini": "node --test gemini/test/server.test.js",
+    "test:codex": "node --test codex/test/server.test.js"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.6.0",
