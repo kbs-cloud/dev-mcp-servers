@@ -147,7 +147,7 @@ export const toolsDefinition = [
   {
     name: "image_to_3d_preview",
     description:
-      "Generate a textured 3D model directly from a concept art image URL or task_id. Set preview: true for dry-run.",
+      "Generate a textured 3D model directly from a concept art image URL or task_id. Recommends 'meshy-t2' (Smart Topology) for fast, clean game asset geometry. Set preview: true for dry-run.",
     inputSchema: {
       type: "object",
       properties: {
@@ -162,6 +162,8 @@ export const toolsDefinition = [
         ai_model: {
           type: "string",
           enum: ["meshy-5", "meshy-6", "latest", "meshy-t1", "meshy-t2"],
+          description: "'meshy-t2' is recommended (Smart Topology). Legacy 'meshy-t1' auto-upgrades to 'meshy-t2'.",
+          default: "meshy-t2",
         },
         model_type: {
           type: "string",
@@ -491,10 +493,17 @@ export function createServer(apiKey = MESHY_API_KEY) {
         const payload = {};
         if (args.image_url) payload.image_url = args.image_url;
         if (args.input_task_id) payload.input_task_id = args.input_task_id;
-        if (args.ai_model) payload.ai_model = args.ai_model;
+
+        // Auto-upgrade legacy meshy-t1 to meshy-t2 (smart-topology)
+        let model = args.ai_model;
+        if (model === "meshy-t1") {
+          model = "meshy-t2";
+        }
+        if (model) payload.ai_model = model;
+
         if (args.model_type) {
           payload.model_type = args.model_type;
-        } else if (args.ai_model === "meshy-t1" || args.ai_model === "meshy-t2") {
+        } else if (model === "meshy-t2" || args.ai_model === "meshy-t1") {
           payload.model_type = "smart-topology";
         }
         if (args.target_polycount) payload.target_polycount = args.target_polycount;

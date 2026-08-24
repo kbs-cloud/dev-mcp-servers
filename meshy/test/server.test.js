@@ -94,6 +94,27 @@ describe("Meshy MCP Server", () => {
     assert.equal(parsed.payload.model_type, "smart-topology");
   });
 
+  test("image_to_3d_preview automatically upgrades legacy meshy-t1 to meshy-t2", async () => {
+    const server = createServer("test-meshy-key");
+    const response = await server._requestHandlers.get(CallToolRequestSchema.shape.method.value)({
+      method: "tools/call",
+      params: {
+        name: "image_to_3d_preview",
+        arguments: {
+          image_url: "https://example.com/character.png",
+          ai_model: "meshy-t1",
+          preview: true,
+        },
+      },
+    });
+
+    assert.ok(response.content && response.content[0]);
+    const parsed = JSON.parse(response.content[0].text);
+    assert.equal(parsed.preview, true);
+    assert.equal(parsed.payload.ai_model, "meshy-t2");
+    assert.equal(parsed.payload.model_type, "smart-topology");
+  });
+
   test("get_task_status preview mode returns correct v1/v2 endpoint preview based on task_type", async () => {
     const server = createServer("test-meshy-key");
     
